@@ -1,0 +1,41 @@
+
+
+### Register User - Valid Data
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "John Doe",
+  "email": "john@test.com",
+  "password": "Test123!"
+}
+
+### Register User - Test Validation Errors
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Jo",
+  "email": "invalid-email",
+  "password": "weak"
+}
+
+### Register User - Test Duplicate Email
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Jane Doe",
+  "email": "john@test.com",
+  "password": "Test123!"
+}
+
+### Register User - Test Strong Password Requirements
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Alice Smith",
+  "email": "alice@test.com",
+  "password": "password123"
+}

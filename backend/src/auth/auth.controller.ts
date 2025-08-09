@@ -167,4 +167,45 @@ export class AuthController {
       data: user,
     };
   }
+
+  @Post('logout')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Logout user and clear authentication cookie' })
+  @ApiBearerAuth()
+  @ApiResponse({
+    status: 200,
+    description: 'Successfully logged out',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true },
+        message: { type: 'string', example: 'Successfully logged out' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Must be logged in to logout',
+    schema: {
+      type: 'object',
+      properties: {
+        message: { type: 'string', example: 'Invalid or missing authentication token' },
+        error: { type: 'string', example: 'Unauthorized' },
+        statusCode: { type: 'number', example: 401 },
+      },
+    },
+  })
+  async logout(@Res({ passthrough: true }) res: Response) {
+    // Clear the authentication cookie
+    res.clearCookie('token', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+    });
+
+    return {
+      success: true,
+      message: 'Successfully logged out',
+    };
+  }
 }

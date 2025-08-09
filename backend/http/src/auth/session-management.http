@@ -1,0 +1,93 @@
+### Session Management and Logout Testing
+
+### Step 1: Register a test user (if not exists)
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Session Test User",
+  "email": "session@test.com",
+  "password": "Test123!"
+}
+
+### Step 2: Login to establish session
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "session@test.com",
+  "password": "Test123!"
+}
+
+### Step 3: Verify session is active - check authenticated user
+GET {{BASE_URL}}/api/auth/me
+
+### Step 4: Access a protected endpoint (should work)
+GET {{BASE_URL}}/api/courses
+
+### Step 5: Logout (clear session)
+POST {{BASE_URL}}/api/auth/logout
+
+### Step 6: Verify session is cleared - try to access user info (should fail with 401)
+GET {{BASE_URL}}/api/auth/me
+
+### Step 7: Try to access protected endpoint after logout (should fail with 401)
+GET {{BASE_URL}}/api/courses
+
+### Step 8: Try to logout again without being logged in (should fail with 401)
+POST {{BASE_URL}}/api/auth/logout
+
+### Step 9: Login again to test session restoration
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "session@test.com",
+  "password": "Test123!"
+}
+
+### Step 10: Verify session is restored - check user info (should work)
+GET {{BASE_URL}}/api/auth/me
+
+### Step 11: Access protected endpoint again (should work)
+GET {{BASE_URL}}/api/courses
+
+### Complete Logout Flow Test
+
+### Login as different users and test logout
+
+### Login as regular user
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "Test123!"
+}
+
+### Check current user
+GET {{BASE_URL}}/api/auth/me
+
+### Logout
+POST {{BASE_URL}}/api/auth/logout
+
+### Login as admin
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "superadmin@test.com",
+  "password": "Test123!"
+}
+
+### Check current admin user
+GET {{BASE_URL}}/api/auth/me
+
+### Access admin endpoint (should work)
+GET {{BASE_URL}}/api/users
+
+### Logout admin
+POST {{BASE_URL}}/api/auth/logout
+
+### Try to access admin endpoint after logout (should fail with 401)
+GET {{BASE_URL}}/api/users

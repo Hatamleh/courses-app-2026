@@ -16,20 +16,24 @@ import {
   ApiParam,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '@/auth/guards/roles.guard';
+import { Roles } from '@/auth/decorators/roles.decorator';
 
 @ApiTags('Courses')
 @Controller('courses')
-@UseGuards(JwtAuthGuard) // All course endpoints require authentication
+@UseGuards(JwtAuthGuard, RolesGuard) // All course endpoints require authentication and role check
 @ApiBearerAuth()
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a new course' })
+  @Roles(UserRole.COURSES_ADMIN, UserRole.ADMIN) // Only courses-admin and admin can create
+  @ApiOperation({ summary: 'Create a new course (courses-admin/admin only)' })
   @ApiResponse({
     status: 201,
     description: 'Course created successfully',
@@ -48,12 +52,14 @@ export class CoursesController {
     },
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
   async create(@Body() createCourseDto: CreateCourseDto) {
     return this.coursesService.create(createCourseDto);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all courses' })
+  @Roles(UserRole.USER, UserRole.COURSES_ADMIN, UserRole.ADMIN) // All authenticated users can view
+  @ApiOperation({ summary: 'Get all courses (all authenticated users)' })
   @ApiResponse({
     status: 200,
     description: 'List of all courses',
@@ -80,7 +86,8 @@ export class CoursesController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get a course by ID' })
+  @Roles(UserRole.USER, UserRole.COURSES_ADMIN, UserRole.ADMIN) // All authenticated users can view
+  @ApiOperation({ summary: 'Get a course by ID (all authenticated users)' })
   @ApiParam({ name: 'id', description: 'Course ID', example: 1 })
   @ApiResponse({
     status: 200,
@@ -106,7 +113,8 @@ export class CoursesController {
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update a course' })
+  @Roles(UserRole.COURSES_ADMIN, UserRole.ADMIN) // Only courses-admin and admin can update
+  @ApiOperation({ summary: 'Update a course (courses-admin/admin only)' })
   @ApiParam({ name: 'id', description: 'Course ID', example: 1 })
   @ApiResponse({
     status: 200,
@@ -114,6 +122,7 @@ export class CoursesController {
   })
   @ApiResponse({ status: 404, description: 'Course not found' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateCourseDto: UpdateCourseDto,
@@ -122,7 +131,8 @@ export class CoursesController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete a course' })
+  @Roles(UserRole.COURSES_ADMIN, UserRole.ADMIN) // Only courses-admin and admin can delete
+  @ApiOperation({ summary: 'Delete a course (courses-admin/admin only)' })
   @ApiParam({ name: 'id', description: 'Course ID', example: 1 })
   @ApiResponse({
     status: 200,
@@ -136,6 +146,7 @@ export class CoursesController {
   })
   @ApiResponse({ status: 404, description: 'Course not found' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
   async remove(@Param('id', ParseIntPipe) id: number) {
     await this.coursesService.remove(id);
     return { message: 'Course deleted successfully' };

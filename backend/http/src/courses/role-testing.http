@@ -1,0 +1,131 @@
+### Step 1: Register a regular user (will have USER role by default)
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Regular User",
+  "email": "user@test.com",
+  "password": "Test123!"
+}
+
+### Step 2: Register a courses admin user (will need manual role change in database)
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Courses Admin",
+  "email": "coursesadmin@test.com",
+  "password": "Test123!"
+}
+
+### Step 3: Register an admin user (will need manual role change in database)
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Admin User",
+  "email": "admin@test.com",
+  "password": "Test123!"
+}
+
+### Login as regular user (USER role)
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@test.com",
+  "password": "Test123!"
+}
+
+### Test: USER can view courses (should work)
+GET {{BASE_URL}}/api/courses
+
+### Test: USER can view single course (should work)
+GET {{BASE_URL}}/api/courses/1
+
+### Test: USER cannot create course (should get 403 Forbidden)
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Unauthorized Course",
+  "level": "BEGINNER",
+  "type": "MANUAL",
+  "price": 99.99
+}
+
+### Test: USER cannot update course (should get 403 Forbidden)
+PATCH {{BASE_URL}}/api/courses/2
+Content-Type: application/json
+
+{
+  "price": 199.99,
+  "description": "User trying to update"
+}
+
+### Test: USER cannot delete course (should get 403 Forbidden)
+DELETE {{BASE_URL}}/api/courses/2
+
+### Login as courses admin (COURSES_ADMIN role) - after manual role change
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "coursesadmin@test.com",
+  "password": "Test123!"
+}
+
+### Test: COURSES_ADMIN can create course (should work)
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Admin Created Course",
+  "level": "INTERMEDIATE",
+  "type": "AUTOMATION",
+  "price": 149.99
+}
+
+### Test: COURSES_ADMIN can update course (should work)
+PATCH {{BASE_URL}}/api/courses/3
+Content-Type: application/json
+
+{
+  "price": 129.99,
+  "description": "Updated by courses admin"
+}
+
+### Test: COURSES_ADMIN can delete course (should work)
+DELETE {{BASE_URL}}/api/courses/3
+
+### Login as admin (ADMIN role) - after manual role change
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "Test123!"
+}
+
+### Test: ADMIN can create course (should work)
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Super Admin Course",
+  "level": "ADVANCED",
+  "type": "MANUAL",
+  "price": 299.99
+}
+
+### Test: ADMIN can update course (should work)
+PATCH {{BASE_URL}}/api/courses/4
+Content-Type: application/json
+
+{
+  "price": 249.99,
+  "description": "Updated by super admin"
+}
+
+### Test: ADMIN can delete course (should work)
+DELETE {{BASE_URL}}/api/courses/4

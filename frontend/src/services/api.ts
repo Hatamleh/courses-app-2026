@@ -4,7 +4,7 @@ import { API_BASE_URL } from '@/constants';
 // Create axios instance with default configuration
 const api: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000, // 10 seconds timeout
+  timeout: 5000, // 5 seconds timeout to prevent hanging
   withCredentials: true, // Include cookies for JWT authentication
   headers: {
     'Content-Type': 'application/json',

@@ -1,5 +1,5 @@
 import { Injectable, ConflictException } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
+import { DatabaseService } from '@/database/database.service';
 import { User, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 

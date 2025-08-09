@@ -1,0 +1,43 @@
+### Login User - Valid Credentials
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "Test123!"
+}
+
+### Login User - Invalid Email
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nonexistent@test.com",
+  "password": "Test123!"
+}
+
+### Login User - Invalid Password
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "WrongPassword123!"
+}
+
+### Login User - Invalid Email Format
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "invalid-email",
+  "password": "Test123!"
+}
+
+### Login User - Missing Fields
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@test.com"
+}

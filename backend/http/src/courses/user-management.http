@@ -1,0 +1,65 @@
+
+### Get all users (admin only - should work)
+GET {{BASE_URL}}/api/users
+
+### Search users by name
+GET {{BASE_URL}}/api/users?search=regular
+
+### Search users by name - case insensitive
+GET {{BASE_URL}}/api/users?search=ADMIN
+
+### Filter users by role - USER
+GET {{BASE_URL}}/api/users?role=USER
+
+### Filter users by role - ADMIN
+GET {{BASE_URL}}/api/users?role=ADMIN
+
+### Combined search and filter
+GET {{BASE_URL}}/api/users?search=user&role=USER
+
+### Update user role - Make user1 a courses admin
+PATCH {{BASE_URL}}/api/users/1/role
+Content-Type: application/json
+
+{
+  "role": "COURSES_ADMIN"
+}
+
+### Update user role - Make user2 an admin
+PATCH {{BASE_URL}}/api/users/1/role
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+### Get all users again to see role changes
+GET {{BASE_URL}}/api/users
+
+### Delete a user (be careful with IDs)
+DELETE {{BASE_URL}}/api/users/4
+
+
+### Try to access users as non-admin (should get 403 Forbidden)
+GET {{BASE_URL}}/api/users
+
+### Try to update role as non-admin (should get 403 Forbidden)
+PATCH {{BASE_URL}}/api/users/2/role
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+### Test error cases - Update non-existent user
+
+###
+PATCH {{BASE_URL}}/api/users/999/role
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+### Delete non-existent user (should get 404)
+DELETE {{BASE_URL}}/api/users/999

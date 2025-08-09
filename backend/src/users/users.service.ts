@@ -1,6 +1,8 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '@/database/database.service';
 import { User, UserRole } from '@prisma/client';
+import { UserFiltersDto } from './dto/user-filters.dto';
+import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -74,5 +76,88 @@ export class UsersService {
    */
   async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
     return bcrypt.compare(plainPassword, hashedPassword);
+  }
+
+  /**
+   * Get all users with optional search and filtering (admin only)
+   */
+  async findAll(filters?: UserFiltersDto): Promise<Omit<User, 'passwordHash'>[]> {
+    // Build the where clause based on filters
+    const where: any = {};
+
+    // Search by user name (case-insensitive for MySQL)
+    if (filters?.search) {
+      where.fullName = {
+        contains: filters.search,
+        // MySQL is case-insensitive by default for VARCHAR fields
+      };
+    }
+
+    // Filter by role
+    if (filters?.role) {
+      where.role = filters.role;
+    }
+
+    const users = await this.databaseService.user.findMany({
+      where,
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+        // Exclude passwordHash from response
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return users;
+  }
+
+  /**
+   * Update user role (admin only)
+   */
+  async updateRole(id: number, updateUserRoleDto: UpdateUserRoleDto): Promise<Omit<User, 'passwordHash'>> {
+    // Check if user exists
+    const existingUser = await this.findById(id);
+    if (!existingUser) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    const updatedUser = await this.databaseService.user.update({
+      where: { id },
+      data: {
+        role: updateUserRoleDto.role,
+      },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+        // Exclude passwordHash from response
+      },
+    });
+
+    return updatedUser;
+  }
+
+  /**
+   * Delete user (admin only)
+   */
+  async remove(id: number): Promise<void> {
+    // Check if user exists
+    const existingUser = await this.findById(id);
+    if (!existingUser) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    await this.databaseService.user.delete({
+      where: { id },
+    });
   }
 }

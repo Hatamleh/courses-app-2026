@@ -26,8 +26,35 @@ model User {
   @@map("users")
 }
 
+model Course {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(255)
+  level       CourseLevel
+  type        CourseType
+  price       Decimal     @db.Decimal(10, 2)
+  description String?     @db.Text
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  // Relations will be added in future steps
+  // courseLikes CourseLike[]
+
+  @@map("courses")
+}
+
 enum UserRole {
   USER          @map("user")
   COURSES_ADMIN @map("courses-admin")
   ADMIN         @map("admin")
+}
+
+enum CourseLevel {
+  BEGINNER     @map("beginner")
+  INTERMEDIATE @map("intermediate")
+  ADVANCED     @map("advanced")
+}
+
+enum CourseType {
+  MANUAL     @map("manual")
+  AUTOMATION @map("automation")
 }

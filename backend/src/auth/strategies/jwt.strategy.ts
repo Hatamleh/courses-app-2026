@@ -17,10 +17,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         let token = null;
         if (req && req.cookies) {
           token = req.cookies['token']; // Extract from 'token' cookie
-          console.log('🍪 Cookie token found:', token ? 'YES' : 'NO');
-          console.log('🍪 All cookies:', req.cookies);
-        } else {
-          console.log('❌ No cookies found in request');
         }
         return token;
       },

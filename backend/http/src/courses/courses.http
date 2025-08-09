@@ -1,0 +1,52 @@
+### Get All Courses (Must be logged in)
+GET {{BASE_URL}}/api/courses
+
+### Create Course - Valid Data
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Introduction to Testing",
+  "level": "BEGINNER",
+  "type": "MANUAL",
+  "price": 99.99,
+  "description": "Learn the fundamentals of software testing"
+}
+
+### Create Course - Another Example
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Advanced Automation",
+  "level": "ADVANCED",
+  "type": "AUTOMATION",
+  "price": 199.99,
+  "description": "Master test automation frameworks"
+}
+
+### Get Course by ID
+GET {{BASE_URL}}/api/courses/1
+
+### Update Course
+PATCH {{BASE_URL}}/api/courses/2
+Content-Type: application/json
+
+{
+  "price": 89.99,
+  "description": "Updated description with new content"
+}
+
+### Delete Course
+DELETE {{BASE_URL}}/api/courses/1
+
+### Test Validation - Invalid Data
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "",
+  "level": "INVALID_LEVEL",
+  "type": "INVALID_TYPE",
+  "price": -10
+}

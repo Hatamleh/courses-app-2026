@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: qa_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: qacart_courses
+      MYSQL_USER: qacart_user
+      MYSQL_PASSWORD: user_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - qa_mysql_data:/var/lib/mysql
+
+volumes:
+  qa_mysql_data:

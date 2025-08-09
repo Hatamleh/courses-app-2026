@@ -1,11 +1,15 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import * as cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   // Create the NestJS application
   const app = await NestFactory.create(AppModule);
+
+  // Enable cookie parsing middleware
+  app.use(cookieParser());
 
   // Enable CORS for frontend communication
   app.enableCors({

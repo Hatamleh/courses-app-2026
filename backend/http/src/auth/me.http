@@ -1,0 +1,6 @@
+### Get Current User - Valid Token (Must login first to get cookie)
+GET {{BASE_URL}}/api/auth/me
+
+### Test Protected Route - No Cookie
+GET {{BASE_URL}}/api/auth/me
+# Note: Clear cookies or use incognito mode to test this scenario

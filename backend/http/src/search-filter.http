@@ -1,0 +1,73 @@
+### Login First (Required for all course operations)
+
+### Create some test courses first
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Introduction to Manual Testing",
+  "level": "BEGINNER",
+  "type": "MANUAL",
+  "price": 99.99,
+  "description": "Learn manual testing fundamentals"
+}
+
+### Create another test course
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Advanced Test Automation",
+  "level": "ADVANCED",
+  "type": "AUTOMATION",
+  "price": 199.99,
+  "description": "Master automation frameworks"
+}
+
+### Create third test course
+POST {{BASE_URL}}/api/courses
+Content-Type: application/json
+
+{
+  "name": "Intermediate Manual Testing",
+  "level": "INTERMEDIATE",
+  "type": "MANUAL",
+  "price": 149.99,
+  "description": "Advanced manual testing techniques"
+}
+
+### Get all courses (no filters)
+GET {{BASE_URL}}/api/courses
+
+### Search by name - "testing"
+GET {{BASE_URL}}/api/courses?search=testing
+
+### Search by name - "automation"
+GET {{BASE_URL}}/api/courses?search=automation
+
+### Filter by level - BEGINNER
+GET {{BASE_URL}}/api/courses?level=BEGINNER
+
+### Filter by level - ADVANCED
+GET {{BASE_URL}}/api/courses?level=ADVANCED
+
+### Filter by type - MANUAL
+GET {{BASE_URL}}/api/courses?type=MANUAL
+
+### Filter by type - AUTOMATION
+GET {{BASE_URL}}/api/courses?type=AUTOMATION
+
+### Combined filters - Manual + Beginner
+GET {{BASE_URL}}/api/courses?level=BEGINNER&type=MANUAL
+
+### Combined filters - Search + Level
+GET {{BASE_URL}}/api/courses?search=testing&level=INTERMEDIATE
+
+### Combined filters - All parameters
+GET {{BASE_URL}}/api/courses?search=manual&level=BEGINNER&type=MANUAL
+
+### Test case-insensitive search
+GET {{BASE_URL}}/api/courses?search=TESTING
+
+### Test case-insensitive search lowercase
+GET {{BASE_URL}}/api/courses?search=manual

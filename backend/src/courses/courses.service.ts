@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '@/database/database.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
+import { CourseFiltersDto } from './dto/course-filters.dto';
 import { Course } from '@prisma/client';
 
 @Injectable()
@@ -24,10 +25,32 @@ export class CoursesService {
   }
 
   /**
-   * Get all courses
+   * Get all courses with optional search and filtering
    */
-  async findAll(): Promise<Course[]> {
+  async findAll(filters?: CourseFiltersDto): Promise<Course[]> {
+    // Build the where clause based on filters
+    const where: any = {};
+
+    // Search by course name (case-insensitive for MySQL)
+    if (filters?.search) {
+      where.name = {
+        contains: filters.search,
+        // MySQL is case-insensitive by default for VARCHAR fields
+      };
+    }
+
+    // Filter by level
+    if (filters?.level) {
+      where.level = filters.level;
+    }
+
+    // Filter by type
+    if (filters?.type) {
+      where.type = filters.type;
+    }
+
     return this.databaseService.course.findMany({
+      where,
       orderBy: {
         createdAt: 'desc',
       },

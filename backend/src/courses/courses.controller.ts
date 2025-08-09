@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -15,11 +16,13 @@ import {
   ApiResponse,
   ApiParam,
   ApiBearerAuth,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
+import { CourseFiltersDto } from './dto/course-filters.dto';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '@/auth/guards/roles.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
@@ -59,10 +62,13 @@ export class CoursesController {
 
   @Get()
   @Roles(UserRole.USER, UserRole.COURSES_ADMIN, UserRole.ADMIN) // All authenticated users can view
-  @ApiOperation({ summary: 'Get all courses (all authenticated users)' })
+  @ApiOperation({ summary: 'Get all courses with optional search and filtering' })
+  @ApiQuery({ name: 'search', required: false, description: 'Search courses by name' })
+  @ApiQuery({ name: 'level', required: false, enum: ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'], description: 'Filter by course level' })
+  @ApiQuery({ name: 'type', required: false, enum: ['MANUAL', 'AUTOMATION'], description: 'Filter by course type' })
   @ApiResponse({
     status: 200,
-    description: 'List of all courses',
+    description: 'List of courses (filtered based on query parameters)',
     schema: {
       type: 'array',
       items: {
@@ -81,8 +87,8 @@ export class CoursesController {
     },
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async findAll() {
-    return this.coursesService.findAll();
+  async findAll(@Query() filters: CourseFiltersDto) {
+    return this.coursesService.findAll(filters);
   }
 
   @Get(':id')

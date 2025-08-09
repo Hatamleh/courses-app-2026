@@ -25,9 +25,9 @@ export class CoursesService {
   }
 
   /**
-   * Get all courses with optional search and filtering
+   * Get all courses with optional search and filtering, including like information
    */
-  async findAll(filters?: CourseFiltersDto): Promise<Course[]> {
+  async findAll(filters?: CourseFiltersDto, userId?: number): Promise<any[]> {
     // Build the where clause based on filters
     const where: any = {};
 
@@ -49,12 +49,33 @@ export class CoursesService {
       where.type = filters.type;
     }
 
-    return this.databaseService.course.findMany({
+    const courses = await this.databaseService.course.findMany({
       where,
+      include: {
+        courseLikes: {
+          select: {
+            userId: true,
+          },
+        },
+      },
       orderBy: {
         createdAt: 'desc',
       },
     });
+
+    // Transform courses to include like information
+    return courses.map(course => ({
+      id: course.id,
+      name: course.name,
+      level: course.level,
+      type: course.type,
+      price: course.price,
+      description: course.description,
+      createdAt: course.createdAt,
+      updatedAt: course.updatedAt,
+      likesCount: course.courseLikes.length,
+      isLiked: userId ? course.courseLikes.some(like => like.userId === userId) : false,
+    }));
   }
 
   /**
@@ -101,5 +122,50 @@ export class CoursesService {
     await this.databaseService.course.delete({
       where: { id },
     });
+  }
+
+  /**
+   * Toggle like status for a course (like if not liked, unlike if already liked)
+   */
+  async toggleLike(courseId: number, userId: number): Promise<{ isLiked: boolean; likesCount: number }> {
+    // Check if course exists
+    await this.findOne(courseId);
+
+    // Check if user already liked this course
+    const existingLike = await this.databaseService.courseLike.findUnique({
+      where: {
+        userId_courseId: {
+          userId,
+          courseId,
+        },
+      },
+    });
+
+    if (existingLike) {
+      // Unlike: Remove the like
+      await this.databaseService.courseLike.delete({
+        where: {
+          id: existingLike.id,
+        },
+      });
+    } else {
+      // Like: Create a new like
+      await this.databaseService.courseLike.create({
+        data: {
+          userId,
+          courseId,
+        },
+      });
+    }
+
+    // Get updated like count
+    const likesCount = await this.databaseService.courseLike.count({
+      where: { courseId },
+    });
+
+    return {
+      isLiked: !existingLike, // If we removed a like, isLiked = false; if we added a like, isLiked = true
+      likesCount,
+    };
   }
 }

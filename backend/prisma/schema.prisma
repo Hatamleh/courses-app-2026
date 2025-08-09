@@ -19,9 +19,8 @@ model User {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  // Relations will be added in future steps
-  // sessions    Session[]
-  // courseLikes CourseLike[]
+  // Relations
+  courseLikes CourseLike[]
 
   @@map("users")
 }
@@ -36,10 +35,25 @@ model Course {
   createdAt   DateTime    @default(now()) @map("created_at")
   updatedAt   DateTime    @updatedAt @map("updated_at")
 
-  // Relations will be added in future steps
-  // courseLikes CourseLike[]
+  // Relations
+  courseLikes CourseLike[]
 
   @@map("courses")
+}
+
+model CourseLike {
+  id       Int      @id @default(autoincrement())
+  userId   Int      @map("user_id")
+  courseId Int      @map("course_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  // Ensure one like per user per course
+  @@unique([userId, courseId])
+  @@map("course_likes")
 }
 
 enum UserRole {

@@ -1,0 +1,60 @@
+### Login First (Required for all operations)
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "Test123!"
+}
+
+### Get all courses (should show likesCount and isLiked fields)
+GET {{BASE_URL}}/api/courses
+
+### Like a course (first time - should like it)
+POST {{BASE_URL}}/api/courses/7/like
+
+### Get courses again (should show isLiked: true and likesCount: 1)
+GET {{BASE_URL}}/api/courses
+
+### Like the same course again (should unlike it)
+POST {{BASE_URL}}/api/courses/7/like
+
+### Get courses again (should show isLiked: false and likesCount: 0)
+GET {{BASE_URL}}/api/courses
+
+### Like multiple courses
+POST {{BASE_URL}}/api/courses/7/like
+
+###
+POST {{BASE_URL}}/api/courses/2/like
+
+### Get courses to see multiple likes
+GET {{BASE_URL}}/api/courses
+
+### Test with different user - Register new user
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "full_name": "Jane Doe",
+  "email": "jane@test.com",
+  "password": "Test123!"
+}
+
+### Login as new user
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "jane@test.com",
+  "password": "Test123!"
+}
+
+### Like the same course as different user
+POST {{BASE_URL}}/api/courses/7/like
+
+### Get courses as Jane (should show isLiked: true for Jane, but likesCount should be 2)
+GET {{BASE_URL}}/api/courses
+
+### Test liking non-existent course (should get 404)
+POST {{BASE_URL}}/api/courses/999/like

@@ -26,6 +26,7 @@ import { CourseFiltersDto } from './dto/course-filters.dto';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '@/auth/guards/roles.guard';
 import { Roles } from '@/auth/decorators/roles.decorator';
+import { GetUser, CurrentUser } from '@/auth/decorators/get-user.decorator';
 
 @ApiTags('Courses')
 @Controller('courses')
@@ -87,8 +88,8 @@ export class CoursesController {
     },
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  async findAll(@Query() filters: CourseFiltersDto) {
-    return this.coursesService.findAll(filters);
+  async findAll(@Query() filters: CourseFiltersDto, @GetUser() user: CurrentUser) {
+    return this.coursesService.findAll(filters, user.id);
   }
 
   @Get(':id')
@@ -156,5 +157,40 @@ export class CoursesController {
   async remove(@Param('id', ParseIntPipe) id: number) {
     await this.coursesService.remove(id);
     return { message: 'Course deleted successfully' };
+  }
+
+  @Post(':id/like')
+  @Roles(UserRole.USER, UserRole.COURSES_ADMIN, UserRole.ADMIN) // All authenticated users can like
+  @ApiOperation({ summary: 'Toggle like status for a course (like/unlike)' })
+  @ApiParam({ name: 'id', description: 'Course ID', example: 1 })
+  @ApiResponse({
+    status: 200,
+    description: 'Like status toggled successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        message: { type: 'string', example: 'Course liked successfully' },
+        data: {
+          type: 'object',
+          properties: {
+            isLiked: { type: 'boolean', example: true },
+            likesCount: { type: 'number', example: 5 },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({ status: 404, description: 'Course not found' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async toggleLike(
+    @Param('id', ParseIntPipe) courseId: number,
+    @GetUser() user: CurrentUser,
+  ) {
+    const result = await this.coursesService.toggleLike(courseId, user.id);
+    
+    return {
+      message: result.isLiked ? 'Course liked successfully' : 'Course unliked successfully',
+      data: result,
+    };
   }
 }

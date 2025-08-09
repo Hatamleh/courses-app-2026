@@ -1,0 +1,58 @@
+### Login First
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@test.com",
+  "password": "Test123!"
+}
+
+### Test Course Pagination
+
+### Get courses - default pagination (page 1, limit 10)
+GET {{BASE_URL}}/api/courses
+
+### Get courses - page 1 with limit 5
+GET {{BASE_URL}}/api/courses?page=1&limit=5
+
+### Get courses - page 2 with limit 5
+GET {{BASE_URL}}/api/courses?page=2&limit=5
+
+### Get courses - page 1 with limit 3
+GET {{BASE_URL}}/api/courses?page=1&limit=3
+
+### Test pagination with search
+GET {{BASE_URL}}/api/courses?search=testing&page=1&limit=2
+
+### Test pagination with filters
+GET {{BASE_URL}}/api/courses?level=BEGINNER&page=1&limit=3
+
+### Test pagination with all parameters
+GET {{BASE_URL}}/api/courses?search=test&level=BEGINNER&type=MANUAL&page=1&limit=2
+
+### Test invalid page (should return empty data but valid pagination)
+GET {{BASE_URL}}/api/courses?page=999&limit=10
+
+### Test maximum limit (should cap at 100)
+GET {{BASE_URL}}/api/courses?page=1&limit=150
+
+
+### Test User Pagination (Admin only)
+
+### Get users - default pagination
+GET {{BASE_URL}}/api/users
+
+### Get users - page 1 with limit 3
+GET {{BASE_URL}}/api/users?page=1&limit=3
+
+### Get users - page 2 with limit 3
+GET {{BASE_URL}}/api/users?page=2&limit=3
+
+### Test user pagination with search
+GET {{BASE_URL}}/api/users?search=admin&page=1&limit=2
+
+### Test user pagination with role filter
+GET {{BASE_URL}}/api/users?role=USER&page=1&limit=5
+
+### Test user pagination with combined filters
+GET {{BASE_URL}}/api/users?search=user&role=USER&page=1&limit=2

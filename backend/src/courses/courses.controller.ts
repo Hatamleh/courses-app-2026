@@ -67,22 +67,42 @@ export class CoursesController {
   @ApiQuery({ name: 'search', required: false, description: 'Search courses by name' })
   @ApiQuery({ name: 'level', required: false, enum: ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'], description: 'Filter by course level' })
   @ApiQuery({ name: 'type', required: false, enum: ['MANUAL', 'AUTOMATION'], description: 'Filter by course type' })
+  @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
+  @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10, max: 100)' })
   @ApiResponse({
     status: 200,
-    description: 'List of courses (filtered based on query parameters)',
+    description: 'Paginated list of courses with metadata',
     schema: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          id: { type: 'number', example: 1 },
-          name: { type: 'string', example: 'Introduction to Testing' },
-          level: { type: 'string', example: 'BEGINNER' },
-          type: { type: 'string', example: 'MANUAL' },
-          price: { type: 'number', example: 99.99 },
-          description: { type: 'string', example: 'Learn testing basics' },
-          createdAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
-          updatedAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
+      type: 'object',
+      properties: {
+        data: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'number', example: 1 },
+              name: { type: 'string', example: 'Introduction to Testing' },
+              level: { type: 'string', example: 'BEGINNER' },
+              type: { type: 'string', example: 'MANUAL' },
+              price: { type: 'number', example: 99.99 },
+              description: { type: 'string', example: 'Learn testing basics' },
+              likesCount: { type: 'number', example: 5 },
+              isLiked: { type: 'boolean', example: false },
+              createdAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
+              updatedAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
+            },
+          },
+        },
+        pagination: {
+          type: 'object',
+          properties: {
+            currentPage: { type: 'number', example: 1 },
+            totalPages: { type: 'number', example: 5 },
+            totalCount: { type: 'number', example: 50 },
+            perPage: { type: 'number', example: 10 },
+            hasNextPage: { type: 'boolean', example: true },
+            hasPreviousPage: { type: 'boolean', example: false },
+          },
         },
       },
     },

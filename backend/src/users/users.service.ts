@@ -3,6 +3,7 @@ import { DatabaseService } from '@/database/database.service';
 import { User, UserRole } from '@prisma/client';
 import { UserFiltersDto } from './dto/user-filters.dto';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
+import { PaginatedResult, createPaginatedResult } from '@/common/interfaces/paginated-result.interface';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -79,9 +80,9 @@ export class UsersService {
   }
 
   /**
-   * Get all users with optional search and filtering (admin only)
+   * Get all users with optional search and filtering, with pagination (admin only)
    */
-  async findAll(filters?: UserFiltersDto): Promise<Omit<User, 'passwordHash'>[]> {
+  async findAll(filters?: UserFiltersDto): Promise<PaginatedResult<Omit<User, 'passwordHash'>>> {
     // Build the where clause based on filters
     const where: any = {};
 
@@ -98,6 +99,15 @@ export class UsersService {
       where.role = filters.role;
     }
 
+    // Get pagination parameters
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    // Get total count for pagination
+    const totalCount = await this.databaseService.user.count({ where });
+
+    // Get paginated users
     const users = await this.databaseService.user.findMany({
       where,
       select: {
@@ -112,9 +122,11 @@ export class UsersService {
       orderBy: {
         createdAt: 'desc',
       },
+      skip,
+      take: limit,
     });
 
-    return users;
+    return createPaginatedResult(users, totalCount, page, limit);
   }
 
   /**

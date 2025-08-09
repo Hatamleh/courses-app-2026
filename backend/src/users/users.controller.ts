@@ -37,20 +37,38 @@ export class UsersController {
   @ApiOperation({ summary: 'Get all users with optional search and filtering (admin only)' })
   @ApiQuery({ name: 'search', required: false, description: 'Search users by name' })
   @ApiQuery({ name: 'role', required: false, enum: ['USER', 'COURSES_ADMIN', 'ADMIN'], description: 'Filter by user role' })
+  @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
+  @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10, max: 100)' })
   @ApiResponse({
     status: 200,
-    description: 'List of users (filtered based on query parameters)',
+    description: 'Paginated list of users with metadata',
     schema: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          id: { type: 'number', example: 1 },
-          fullName: { type: 'string', example: 'John Doe' },
-          email: { type: 'string', example: 'john@example.com' },
-          role: { type: 'string', example: 'USER' },
-          createdAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
-          updatedAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
+      type: 'object',
+      properties: {
+        data: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'number', example: 1 },
+              fullName: { type: 'string', example: 'John Doe' },
+              email: { type: 'string', example: 'john@example.com' },
+              role: { type: 'string', example: 'USER' },
+              createdAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
+              updatedAt: { type: 'string', example: '2024-01-01T00:00:00.000Z' },
+            },
+          },
+        },
+        pagination: {
+          type: 'object',
+          properties: {
+            currentPage: { type: 'number', example: 1 },
+            totalPages: { type: 'number', example: 3 },
+            totalCount: { type: 'number', example: 25 },
+            perPage: { type: 'number', example: 10 },
+            hasNextPage: { type: 'boolean', example: true },
+            hasPreviousPage: { type: 'boolean', example: false },
+          },
         },
       },
     },

@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsString, IsEnum } from 'class-validator';
 import { CourseLevel, CourseType } from '@prisma/client';
+import { PaginationDto } from '@/common/dto/pagination.dto';
 
-export class CourseFiltersDto {
+export class CourseFiltersDto extends PaginationDto {
   @ApiProperty({
     description: 'Search courses by name (case-insensitive)',
     example: 'testing',

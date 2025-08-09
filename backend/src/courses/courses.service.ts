@@ -3,6 +3,7 @@ import { DatabaseService } from '@/database/database.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { CourseFiltersDto } from './dto/course-filters.dto';
+import { PaginatedResult, createPaginatedResult } from '@/common/interfaces/paginated-result.interface';
 import { Course } from '@prisma/client';
 
 @Injectable()
@@ -25,9 +26,9 @@ export class CoursesService {
   }
 
   /**
-   * Get all courses with optional search and filtering, including like information
+   * Get all courses with optional search and filtering, including like information and pagination
    */
-  async findAll(filters?: CourseFiltersDto, userId?: number): Promise<any[]> {
+  async findAll(filters?: CourseFiltersDto, userId?: number): Promise<PaginatedResult<any>> {
     // Build the where clause based on filters
     const where: any = {};
 
@@ -49,6 +50,15 @@ export class CoursesService {
       where.type = filters.type;
     }
 
+    // Get pagination parameters
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    // Get total count for pagination
+    const totalCount = await this.databaseService.course.count({ where });
+
+    // Get paginated courses
     const courses = await this.databaseService.course.findMany({
       where,
       include: {
@@ -61,10 +71,12 @@ export class CoursesService {
       orderBy: {
         createdAt: 'desc',
       },
+      skip,
+      take: limit,
     });
 
     // Transform courses to include like information
-    return courses.map(course => ({
+    const transformedCourses = courses.map(course => ({
       id: course.id,
       name: course.name,
       level: course.level,
@@ -76,6 +88,8 @@ export class CoursesService {
       likesCount: course.courseLikes.length,
       isLiked: userId ? course.courseLikes.some(like => like.userId === userId) : false,
     }));
+
+    return createPaginatedResult(transformedCourses, totalCount, page, limit);
   }
 
   /**

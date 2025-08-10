@@ -42,9 +42,8 @@ api.interceptors.response.use(
       
       switch (status) {
         case 401:
-          console.error('🔒 Unauthorized - redirecting to login');
-          // Redirect to login page on 401
-          window.location.href = '/login';
+          console.error('🔒 Unauthorized');
+          // Don't auto-redirect - let components handle 401 responses
           break;
         case 403:
           console.error('🚫 Forbidden - insufficient permissions');

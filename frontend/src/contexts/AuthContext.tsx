@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import { AuthService } from '@/services';
 import { getErrorMessage } from '@/utils/apiUtils';
 import type { User, LoginRequest, RegisterRequest } from '@/types/api';
@@ -49,7 +49,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   // Check if user is authenticated (called on app start)
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
@@ -78,7 +78,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []); // Empty dependency array - checkAuth is stable
 
   // Login user
   const login = async (credentials: LoginRequest): Promise<boolean> => {
@@ -151,7 +151,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Check authentication status on mount
   useEffect(() => {
     checkAuth();
-  }, []);
+  }, [checkAuth]);
 
   // Context value
   const value: AuthContextType = {

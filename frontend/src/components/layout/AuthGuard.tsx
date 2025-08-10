@@ -40,8 +40,8 @@ function AuthGuard({
 
   // If we don't require auth (auth pages) and user is authenticated
   if (!requireAuth && isAuthenticated) {
-    // Get the intended destination from location state, or default to dashboard
-    const from = location.state?.from?.pathname || '/';
+    // Get the intended destination from location state, or default to courses
+    const from = location.state?.from?.pathname || '/courses';
     return <Navigate to={from} replace />;
   }
 

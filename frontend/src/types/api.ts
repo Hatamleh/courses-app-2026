@@ -1,23 +1,29 @@
 // =====================================
-// ENUMS
+// ENUMS (using const assertions for verbatimModuleSyntax compatibility)
 // =====================================
 
-export enum UserRole {
-  USER = 'USER',
-  COURSES_ADMIN = 'COURSES_ADMIN', 
-  ADMIN = 'ADMIN'
-}
+export const UserRole = {
+  USER: 'USER',
+  COURSES_ADMIN: 'COURSES_ADMIN', 
+  ADMIN: 'ADMIN'
+} as const;
 
-export enum CourseLevel {
-  BEGINNER = 'BEGINNER',
-  INTERMEDIATE = 'INTERMEDIATE',
-  ADVANCED = 'ADVANCED'
-}
+export type UserRole = typeof UserRole[keyof typeof UserRole];
 
-export enum CourseType {
-  MANUAL = 'MANUAL',
-  AUTOMATION = 'AUTOMATION'
-}
+export const CourseLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED'
+} as const;
+
+export type CourseLevel = typeof CourseLevel[keyof typeof CourseLevel];
+
+export const CourseType = {
+  MANUAL: 'MANUAL',
+  AUTOMATION: 'AUTOMATION'
+} as const;
+
+export type CourseType = typeof CourseType[keyof typeof CourseType];
 
 // =====================================
 // BASE ENTITIES
@@ -25,7 +31,7 @@ export enum CourseType {
 
 export interface User {
   id: number;
-  full_name: string; // Backend uses full_name, not name
+  full_name: string; // Backend auth returns full_name, but users endpoint might return fullName
   email: string;
   role: UserRole;
   createdAt: string;

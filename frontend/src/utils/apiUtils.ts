@@ -1,19 +1,7 @@
 import type { ApiError } from '@/types/api';
+import { getErrorMessage } from './errorUtils';
 
-/**
- * Extract error message from API error response
- */
-export const getErrorMessage = (error: any): string => {
-  if (error.response?.data?.message) {
-    return error.response.data.message;
-  }
-  
-  if (error.message) {
-    return error.message;
-  }
-  
-  return 'An unexpected error occurred';
-};
+// getErrorMessage moved to errorUtils.ts for better error handling
 
 /**
  * Check if error is an API validation error

@@ -22,7 +22,7 @@ export class AuthService {
     });
 
     return {
-      message: 'User registered successfully',
+      success: true,
       user: {
         id: user.id,
         full_name: user.fullName,
@@ -64,7 +64,7 @@ export class AuthService {
     const token = this.jwtService.sign(payload);
 
     return {
-      message: 'Login successful',
+      success: true,
       data: {
         user: {
           id: user.id,

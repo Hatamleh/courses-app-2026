@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { MdMoreVert, MdFavorite, MdFilterList, MdAdd, MdSearch, MdClear, MdClose, MdEdit, MdDelete, MdSave } from 'react-icons/md'
 import { CoursesService } from '@/services'
-import { usePermissions, useAuth } from '@/hooks'
-import { getErrorMessage } from '@/utils'
+import { usePermissions } from '@/hooks'
+import { analyzeError } from '@/utils'
+import { TableSkeleton, NetworkError, LoadingError } from '@/components/common'
 import type { Course, CourseFilters, PaginationMeta, CourseLevel, CourseType } from '@/types/api'
 
 // Backend pagination result (matches what the backend returns)
@@ -42,7 +43,7 @@ const CoursesPage = () => {
   // Filter panel state
   const [showFilterPanel, setShowFilterPanel] = useState(false)
   const filterPanelRef = useRef<HTMLDivElement>(null)
-  
+
   // Edit panel state
   const [showEditPanel, setShowEditPanel] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
@@ -55,7 +56,7 @@ const CoursesPage = () => {
   })
   const [editFormErrors, setEditFormErrors] = useState<Record<string, string>>({})
   const [isSubmittingEdit, setIsSubmittingEdit] = useState(false)
-  
+
   // Create panel state
   const [showCreatePanel, setShowCreatePanel] = useState(false)
   const [createFormData, setCreateFormData] = useState({
@@ -69,7 +70,7 @@ const CoursesPage = () => {
   const [isSubmittingCreate, setIsSubmittingCreate] = useState(false)
   const [activeKebabMenu, setActiveKebabMenu] = useState<number | null>(null)
   const [kebabPosition, setKebabPosition] = useState<{ x: number; y: number; direction: 'top' | 'bottom' } | null>(null)
-  
+
   // Selection state for bulk operations
   const [selectedCourses, setSelectedCourses] = useState<Set<number>>(new Set())
   const [isDeletingCourse, setIsDeletingCourse] = useState(false)
@@ -83,12 +84,11 @@ const CoursesPage = () => {
     type: undefined
   })
 
-  // Auth and Permissions
-  const { user } = useAuth()
-  const { canCreateCourse, canLikeCourse, canEditCourse, canDeleteCourse } = usePermissions()
-  
 
-  
+  const { canCreateCourse, canLikeCourse, canEditCourse, canDeleteCourse } = usePermissions()
+
+
+
 
 
   // Fetch courses data
@@ -111,7 +111,8 @@ const CoursesPage = () => {
       }
     } catch (err) {
       console.error('Error fetching courses:', err)
-      setError(getErrorMessage(err))
+      const errorInfo = analyzeError(err)
+      setError(errorInfo.message)
     } finally {
       setLoading(false)
       setSearching(false)
@@ -287,14 +288,14 @@ const CoursesPage = () => {
       setLikingCourses(prev => new Set(prev).add(courseId))
 
       // Optimistic update
-      setCourses(prevCourses => 
+      setCourses(prevCourses =>
         prevCourses.map(course => {
           if (course.id === courseId) {
             return {
               ...course,
               isLiked: !course.isLiked,
-              likesCount: course.isLiked 
-                ? Math.max(0, course.likesCount - 1) 
+              likesCount: course.isLiked
+                ? Math.max(0, course.likesCount - 1)
                 : course.likesCount + 1
             }
           }
@@ -304,10 +305,10 @@ const CoursesPage = () => {
 
       // Make API call
       const response = await CoursesService.toggleLike(courseId)
-      
+
       if (response.data) {
         // Update with actual data from server
-        setCourses(prevCourses => 
+        setCourses(prevCourses =>
           prevCourses.map(course => {
             if (course.id === courseId) {
               return {
@@ -321,7 +322,7 @@ const CoursesPage = () => {
         )
       } else {
         // Revert to original state on failure
-        setCourses(prevCourses => 
+        setCourses(prevCourses =>
           prevCourses.map(course => {
             if (course.id === courseId) {
               return {
@@ -336,9 +337,9 @@ const CoursesPage = () => {
       }
     } catch (error) {
       console.error('Error toggling course like:', error)
-      
+
       // Revert to original state on error
-      setCourses(prevCourses => 
+      setCourses(prevCourses =>
         prevCourses.map(course => {
           if (course.id === courseId) {
             return {
@@ -389,20 +390,20 @@ const CoursesPage = () => {
 
   const validateEditForm = () => {
     const errors: Record<string, string> = {}
-    
+
     if (!editFormData.name.trim()) {
       errors.name = 'Course name is required'
     }
-    
+
     if (!editFormData.description.trim()) {
       errors.description = 'Description is required'
     }
-    
+
     const price = parseFloat(editFormData.price)
     if (!editFormData.price.trim() || isNaN(price) || price < 0) {
       errors.price = 'Valid price is required'
     }
-    
+
     setEditFormErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -414,7 +415,7 @@ const CoursesPage = () => {
 
     try {
       setIsSubmittingEdit(true)
-      
+
       const updateData = {
         name: editFormData.name.trim(),
         level: editFormData.level,
@@ -424,7 +425,7 @@ const CoursesPage = () => {
       }
 
       const updatedCourse = await CoursesService.updateCourse(editingCourse.id, updateData)
-      
+
       // Update the course in the local state
       setCourses(prevCourses =>
         prevCourses.map(course =>
@@ -433,7 +434,7 @@ const CoursesPage = () => {
             : course
         )
       )
-      
+
       closeEditPanel()
     } catch (error) {
       console.error('Error updating course:', error)
@@ -469,20 +470,20 @@ const CoursesPage = () => {
 
   const validateCreateForm = () => {
     const errors: Record<string, string> = {}
-    
+
     if (!createFormData.name.trim()) {
       errors.name = 'Course name is required'
     }
-    
+
     if (!createFormData.description.trim()) {
       errors.description = 'Description is required'
     }
-    
+
     const price = parseFloat(createFormData.price)
     if (!createFormData.price.trim() || isNaN(price) || price < 0) {
       errors.price = 'Valid price is required'
     }
-    
+
     setCreateFormErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -494,7 +495,7 @@ const CoursesPage = () => {
 
     try {
       setIsSubmittingCreate(true)
-      
+
       const createData = {
         name: createFormData.name.trim(),
         level: createFormData.level,
@@ -504,10 +505,10 @@ const CoursesPage = () => {
       }
 
       const newCourse = await CoursesService.createCourse(createData)
-      
+
       // Add the new course to the beginning of the list
       setCourses(prevCourses => [newCourse, ...prevCourses])
-      
+
       closeCreatePanel()
     } catch (error) {
       console.error('Error creating course:', error)
@@ -520,19 +521,19 @@ const CoursesPage = () => {
   const handleDeleteCourse = async (courseId: number) => {
     try {
       setIsDeletingCourse(true)
-      
+
       await CoursesService.deleteCourse(courseId)
-      
+
       // Remove the course from local state
       setCourses(prevCourses => prevCourses.filter(course => course.id !== courseId))
-      
+
       // Remove from selection if it was selected
       setSelectedCourses(prev => {
         const newSet = new Set(prev)
         newSet.delete(courseId)
         return newSet
       })
-      
+
       console.log('Course deleted successfully')
     } catch (error) {
       console.error('Error deleting course:', error)
@@ -546,17 +547,17 @@ const CoursesPage = () => {
 
     try {
       setIsDeletingCourse(true)
-      
+
       await CoursesService.deleteCourses(Array.from(selectedCourses))
-      
+
       // Remove deleted courses from local state
-      setCourses(prevCourses => 
+      setCourses(prevCourses =>
         prevCourses.filter(course => !selectedCourses.has(course.id))
       )
-      
+
       // Clear selection
       setSelectedCourses(new Set())
-      
+
       console.log(`${selectedCourses.size} course(s) deleted successfully`)
     } catch (error) {
       console.error('Error deleting courses:', error)
@@ -623,7 +624,7 @@ const CoursesPage = () => {
     <div className="p-6">
       {/* Dynamic Header - Changes based on selection */}
       {selectedCourses.size > 0 ? (
-        // Selection Header
+        // Selection Header - Different actions based on single vs multi-selection
         <div className="flex items-center justify-between mb-6 p-4 bg-primary-900 rounded-lg border border-primary-600">
           <div className="flex items-center gap-4">
             <div className="text-white font-medium">
@@ -636,8 +637,69 @@ const CoursesPage = () => {
               Clear selection
             </button>
           </div>
+
           <div className="flex items-center gap-2">
-            {canDeleteCourse && (
+            {/* Single Selection Actions - Show edit, delete, like based on role */}
+            {selectedCourses.size === 1 && (() => {
+              const selectedCourse = courses.find(course => selectedCourses.has(course.id))
+              if (!selectedCourse) return null
+
+              return (
+                <>
+                  {/* Like/Unlike Action */}
+                  {canLikeCourse && (
+                    <button
+                      onClick={async () => {
+                        try {
+                          await handleCourseLike(selectedCourse.id)
+                        } catch (error) {
+                          console.error('Error toggling like from header:', error)
+                        }
+                      }}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors ${
+                        selectedCourse.isLiked
+                          ? 'bg-red-500/10 text-red-400 border-red-500/20 hover:bg-red-500/20'
+                          : 'bg-primary-500/10 text-primary-400 border-primary-500/20 hover:bg-primary-500/20'
+                      }`}
+                    >
+                      <MdFavorite className="w-4 h-4" />
+                      {selectedCourse.isLiked ? 'Unlike' : 'Like'}
+                    </button>
+                  )}
+
+                  {/* Edit Action */}
+                  {canEditCourse && (
+                    <button
+                      onClick={() => {
+                        handleEditCourse(selectedCourse)
+                        setSelectedCourses(new Set()) // Clear selection after opening edit
+                      }}
+                      className="btn-secondary flex items-center gap-2"
+                    >
+                      <MdEdit className="w-4 h-4" />
+                      Edit
+                    </button>
+                  )}
+
+                  {/* Delete Action */}
+                  {canDeleteCourse && (
+                    <button
+                      onClick={async () => {
+                        await handleDeleteCourse(selectedCourse.id)
+                        setSelectedCourses(new Set()) // Clear selection after delete
+                      }}
+                      className="btn-danger flex items-center gap-2"
+                    >
+                      <MdDelete className="w-4 h-4" />
+                      Delete
+                    </button>
+                  )}
+                </>
+              )
+            })()}
+
+            {/* Multi-Selection Actions - Only delete */}
+            {selectedCourses.size > 1 && canDeleteCourse && (
               <button
                 onClick={handleBulkDeleteCourses}
                 disabled={isDeletingCourse}
@@ -651,7 +713,7 @@ const CoursesPage = () => {
                 ) : (
                   <>
                     <MdDelete className="w-4 h-4" />
-                    Delete Selected
+                    Delete Selected ({selectedCourses.size})
                   </>
                 )}
               </button>
@@ -666,7 +728,7 @@ const CoursesPage = () => {
             <p className="text-muted">Manage and browse all courses</p>
           </div>
           {canCreateCourse && (
-            <button 
+            <button
               onClick={handleCreateCourse}
               className="btn-primary flex items-center gap-2"
             >
@@ -905,25 +967,28 @@ const CoursesPage = () => {
       )}
 
       {/* Error State */}
-      {error && (
-        <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-6">
-          <p className="font-medium">Error loading courses</p>
-          <p className="text-sm text-red-300">{error}</p>
-          <button
-            onClick={fetchCourses}
-            className="mt-2 text-sm text-red-400 hover:text-red-300 underline"
-          >
-            Try again
-          </button>
-        </div>
-      )}
+      {error && (() => {
+        // Try to analyze the current error for smarter display
+        try {
+          // We only have the error message, so check if it looks like a network error
+          if (error.includes('connect') || error.includes('network') || error.includes('timeout')) {
+            return <NetworkError onRetry={fetchCourses} />
+          }
+        } catch (e) {
+          // Fallback to generic error
+        }
+
+        return (
+          <LoadingError
+            resource="courses"
+            onRetry={fetchCourses}
+          />
+        )
+      })()}
 
       {/* Loading State */}
       {loading && (
-        <div className="bg-gray-800 rounded-xl p-8 text-center">
-          <div className="inline-block w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-          <p className="text-gray-400">Loading courses...</p>
-        </div>
+        <TableSkeleton rows={6} columns={5} />
       )}
 
       {/* Courses Table */}
@@ -982,7 +1047,7 @@ const CoursesPage = () => {
                                 const rect = e.currentTarget.getBoundingClientRect()
                                 const viewportHeight = window.innerHeight
                                 const isNearBottom = rect.bottom > (viewportHeight * 0.7)
-                                
+
                                 setKebabPosition({
                                   x: rect.left,
                                   y: isNearBottom ? rect.top - 8 : rect.bottom + 8,
@@ -1392,8 +1457,8 @@ const CoursesPage = () => {
 
       {/* Fixed Position Kebab Menu */}
       {activeKebabMenu !== null && kebabPosition && (
-        <div 
-          data-kebab-menu 
+        <div
+          data-kebab-menu
           className="fixed z-[9999] bg-gray-800 border border-gray-700 rounded-lg shadow-xl py-2 min-w-[120px]"
           style={{
             left: `${kebabPosition.x}px`,

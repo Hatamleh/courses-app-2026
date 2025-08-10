@@ -82,7 +82,14 @@ export class UsersService {
   /**
    * Get all users with optional search and filtering, with pagination (admin only)
    */
-  async findAll(filters?: UserFiltersDto): Promise<PaginatedResult<Omit<User, 'passwordHash'>>> {
+  async findAll(filters?: UserFiltersDto): Promise<PaginatedResult<{
+    id: number;
+    full_name: string;
+    email: string;
+    role: UserRole;
+    createdAt: Date;
+    updatedAt: Date;
+  }>> {
     // Build the where clause based on filters
     const where: any = {};
 
@@ -108,7 +115,7 @@ export class UsersService {
     const totalCount = await this.databaseService.user.count({ where });
 
     // Get paginated users
-    const users = await this.databaseService.user.findMany({
+    const rawUsers = await this.databaseService.user.findMany({
       where,
       select: {
         id: true,
@@ -126,20 +133,37 @@ export class UsersService {
       take: limit,
     });
 
+    // Transform fullName to full_name for consistency with auth endpoints
+    const users = rawUsers.map(user => ({
+      id: user.id,
+      full_name: user.fullName,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    }));
+
     return createPaginatedResult(users, totalCount, page, limit);
   }
 
   /**
    * Update user role (admin only)
    */
-  async updateRole(id: number, updateUserRoleDto: UpdateUserRoleDto): Promise<Omit<User, 'passwordHash'>> {
+  async updateRole(id: number, updateUserRoleDto: UpdateUserRoleDto): Promise<{
+    id: number;
+    full_name: string;
+    email: string;
+    role: UserRole;
+    createdAt: Date;
+    updatedAt: Date;
+  }> {
     // Check if user exists
     const existingUser = await this.findById(id);
     if (!existingUser) {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
 
-    const updatedUser = await this.databaseService.user.update({
+    const rawUser = await this.databaseService.user.update({
       where: { id },
       data: {
         role: updateUserRoleDto.role,
@@ -155,7 +179,15 @@ export class UsersService {
       },
     });
 
-    return updatedUser;
+    // Transform fullName to full_name for consistency with auth endpoints
+    return {
+      id: rawUser.id,
+      full_name: rawUser.fullName,
+      email: rawUser.email,
+      role: rawUser.role,
+      createdAt: rawUser.createdAt,
+      updatedAt: rawUser.updatedAt,
+    };
   }
 
   /**

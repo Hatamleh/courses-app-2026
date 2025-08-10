@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { getErrorMessage } from '@/utils/apiUtils';
+import { getErrorMessage } from '@/utils';
 
 export interface LoadingHook<T = any> {
   // State

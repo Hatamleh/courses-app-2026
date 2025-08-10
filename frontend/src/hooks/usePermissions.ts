@@ -15,6 +15,7 @@ export interface PermissionsHook {
   canLikeCourse: boolean;
   
   canViewUsers: boolean;
+  canCreateUser: boolean;
   canEditUser: boolean;
   canDeleteUser: boolean;
   canChangeUserRole: boolean;
@@ -23,6 +24,8 @@ export interface PermissionsHook {
   hasRole: (role: UserRole) => boolean;
   hasAnyRole: (roles: UserRole[]) => boolean;
   hasMinimumRole: (minimumRole: UserRole) => boolean;
+  getRoleLevel: () => number;
+  canAccessRoute: (route: string) => boolean;
 }
 
 /**
@@ -68,9 +71,38 @@ export function usePermissions(): PermissionsHook {
   
   // User management permissions
   const canViewUsers = hasRole(UserRole.ADMIN); // Only admin can view users
+  const canCreateUser = hasRole(UserRole.ADMIN); // Only admin can create users
   const canEditUser = hasRole(UserRole.ADMIN); // Only admin can edit users
   const canDeleteUser = hasRole(UserRole.ADMIN); // Only admin can delete users
   const canChangeUserRole = hasRole(UserRole.ADMIN); // Only admin can change roles
+  
+  // Additional utility functions
+  const getRoleLevel = (): number => {
+    if (!isAuthenticated || !userRole) return -1;
+    
+    const roleHierarchy = {
+      [UserRole.USER]: 0,
+      [UserRole.COURSES_ADMIN]: 1,
+      [UserRole.ADMIN]: 2,
+    };
+    
+    return roleHierarchy[userRole];
+  };
+  
+  const canAccessRoute = (route: string): boolean => {
+    if (!isAuthenticated) return false;
+    
+    // Define route access rules
+    const routeRules: Record<string, UserRole[]> = {
+      '/courses': [UserRole.USER, UserRole.COURSES_ADMIN, UserRole.ADMIN],
+      '/users': [UserRole.ADMIN],
+    };
+    
+    const allowedRoles = routeRules[route];
+    if (!allowedRoles) return true; // Allow access to undefined routes
+    
+    return userRole ? allowedRoles.includes(userRole) : false;
+  };
   
   return {
     // Role checks
@@ -87,6 +119,7 @@ export function usePermissions(): PermissionsHook {
     
     // User permissions
     canViewUsers,
+    canCreateUser,
     canEditUser,
     canDeleteUser,
     canChangeUserRole,
@@ -95,6 +128,8 @@ export function usePermissions(): PermissionsHook {
     hasRole,
     hasAnyRole,
     hasMinimumRole,
+    getRoleLevel,
+    canAccessRoute,
   };
 }
 

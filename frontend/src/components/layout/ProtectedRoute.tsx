@@ -9,14 +9,13 @@ interface ProtectedRouteProps {
   fallbackPath?: string
 }
 
-const ProtectedRoute = ({ 
-  children, 
-  requireRoles = [], 
-  fallbackPath = '/login' 
+const ProtectedRoute = ({
+  children,
+  requireRoles = [],
 }: ProtectedRouteProps) => {
   const location = useLocation()
   const { isAuthenticated, isLoading, user } = useAuth()
-  
+
   // Show loading while checking authentication
   if (isLoading) {
     return (
@@ -28,19 +27,19 @@ const ProtectedRoute = ({
       </div>
     )
   }
-  
-  // Redirect to login if not authenticated
+
+  // Redirect to login if not authenticated (authentication issue)
   if (!isAuthenticated) {
-    return <Navigate to={fallbackPath} state={{ from: location }} replace />
+    return <Navigate to="/login" state={{ from: location }} replace />
   }
-  
+
   // Check role requirements if specified
   if (requireRoles.length > 0 && user) {
     const hasRequiredRole = requireRoles.includes(user.role)
-    
+
     if (!hasRequiredRole) {
-      // Redirect to dashboard if user doesn't have required role
-      return <Navigate to="/" replace />
+      // Redirect to courses if user doesn't have required role (authorization issue)
+      return <Navigate to="/courses" replace />
     }
   }
 

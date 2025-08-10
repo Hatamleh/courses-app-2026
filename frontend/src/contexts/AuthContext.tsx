@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import { AuthService } from '@/services';
-import { getErrorMessage } from '@/utils/apiUtils';
+import { getErrorMessage } from '@/utils';
 import type { User, LoginRequest, RegisterRequest } from '@/types/api';
 
 // =====================================
@@ -55,8 +55,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setError(null);
       
       const response = await AuthService.getCurrentUser();
-      if (response.success && response.data) {
-        setUser(response.data);
+      
+      if (response.success && response.data?.user) {
+        setUser(response.data.user);
       } else {
         setUser(null);
       }
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       
       if (response.success && response.data) {
         setUser(response.data.user);
+        setError(null); // Clear any existing errors on successful login
         return true;
       } else {
         setError(response.message || 'Login failed');
@@ -112,8 +114,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       const response = await AuthService.register(data);
       
-      if (response.success && response.user) {
+      if (response.success && response.data?.user) {
         // After successful registration, automatically log the user in
+        setError(null); // Clear any existing errors on successful registration
         return await login({ 
           email: data.email, 
           password: data.password 

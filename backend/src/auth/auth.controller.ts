@@ -119,7 +119,7 @@ export class AuthController {
 
     // Return response without the token (since it's now in cookie)
     return {
-      message: result.message,
+      success: result.success,
       data: {
         user: result.data.user,
       },
@@ -164,7 +164,9 @@ export class AuthController {
   async getCurrentUser(@GetUser() user: CurrentUser) {
     return {
       success: true,
-      data: user,
+      data: {
+        user: user,
+      },
     };
   }
 

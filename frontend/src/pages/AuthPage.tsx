@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks';
 import { ROUTES } from '@/constants';
+import { ErrorDisplay } from '@/components/common';
 import {
   MdEmail,
   MdLock,
@@ -179,11 +180,11 @@ function AuthPage() {
       });
 
       if (success) {
-        // Login successful - small delay to ensure state updates, then redirect
-        console.log('Login successful!');
-        setTimeout(() => {
-          navigate(ROUTES.COURSES, { replace: true });
-        }, 100);
+        // Login successful - clear any error messages and redirect immediately
+        setErrors({});
+        clearError();
+        navigate(ROUTES.COURSES, { replace: true });
+        return; // Exit immediately to prevent any further state updates
       } else {
         // Login failed - error is handled by auth context
         setIsSubmitting(false);
@@ -227,11 +228,11 @@ function AuthPage() {
       });
 
       if (success) {
-        // Registration successful - small delay to ensure state updates, then redirect
-        console.log('Registration successful!');
-        setTimeout(() => {
-          navigate(ROUTES.COURSES, { replace: true });
-        }, 100);
+        // Registration successful - clear any error messages and redirect immediately
+        setErrors({});
+        clearError();
+        navigate(ROUTES.COURSES, { replace: true });
+        return; // Exit immediately to prevent any further state updates
       } else {
         // Registration failed - error is handled by auth context
         setIsSubmitting(false);
@@ -295,9 +296,13 @@ function AuthPage() {
         <div className="bg-gray-800 rounded-2xl p-8 border border-gray-700 shadow-2xl">
           {/* Error Message */}
           {(errors.submit || authError) && (
-            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center space-x-3">
-              <MdError className="w-5 h-5 text-red-400 flex-shrink-0" />
-              <p className="text-red-400 text-sm">{errors.submit || authError}</p>
+            <div className="mb-6">
+              <ErrorDisplay
+                type="error"
+                message={errors.submit || authError || undefined}
+                size="small"
+                onDismiss={clearError}
+              />
             </div>
           )}
 

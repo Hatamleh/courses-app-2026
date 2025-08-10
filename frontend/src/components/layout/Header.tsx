@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth, usePermissions } from '@/hooks';
 import { APP_NAME, ROUTES } from '@/constants';
 import {
-  MdSchool,
   MdPerson,
   MdLogout,
   MdExpandMore,
@@ -44,8 +43,12 @@ function Header() {
     <header className="bg-gray-800 border-b border-gray-700 px-4 py-3 flex items-center justify-between">
       {/* Left Section - Logo */}
       <div className="flex items-center space-x-3">
-        <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
-          <MdSchool className="w-5 h-5 text-white" />
+        <div className="w-8 h-8 flex items-center justify-center">
+          <img 
+            src="/qacart-logo.svg" 
+            alt="QAcart Logo" 
+            className="w-8 h-8"
+          />
         </div>
         <div className="hidden sm:block">
           <h1 className="text-xl font-bold text-white">{APP_NAME}</h1>

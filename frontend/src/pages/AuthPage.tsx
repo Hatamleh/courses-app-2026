@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks';
 import { ROUTES } from '@/constants';
 import { ErrorDisplay } from '@/components/common';
+import Footer from '@/components/layout/Footer';
 import {
   MdEmail,
   MdLock,
@@ -548,8 +549,10 @@ function AuthPage() {
           )}
         </div>
 
-
       </div>
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }

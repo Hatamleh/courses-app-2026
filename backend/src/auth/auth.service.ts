@@ -23,12 +23,14 @@ export class AuthService {
 
     return {
       success: true,
-      user: {
-        id: user.id,
-        full_name: user.fullName,
-        email: user.email,
-        role: user.role,
-        created_at: user.createdAt,
+      data: {
+        user: {
+          id: user.id,
+          full_name: user.fullName,
+          email: user.email,
+          role: user.role,
+          created_at: user.createdAt,
+        },
       },
     };
   }

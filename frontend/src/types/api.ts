@@ -94,10 +94,10 @@ export interface ApiResponse<T = any> {
 }
 
 export interface PaginationMeta {
-  page: number;
-  limit: number;
+  currentPage: number;
   totalPages: number;
   totalCount: number;
+  perPage: number;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
 }

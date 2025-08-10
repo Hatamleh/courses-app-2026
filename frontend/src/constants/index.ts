@@ -50,13 +50,11 @@ export const THEME_COLORS = {
 
 // Route Paths
 export const ROUTES = {
-  HOME: '/',
+  HOME: '/courses', // Home redirects to courses
   LOGIN: '/login',
   REGISTER: '/register',
-  DASHBOARD: '/dashboard',
   COURSES: '/courses',
   USERS: '/users',
-  PROFILE: '/profile',
 } as const;
 
 // Local Storage Keys

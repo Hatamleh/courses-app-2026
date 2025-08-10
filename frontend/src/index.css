@@ -172,10 +172,6 @@
     @apply bg-gray-800;
   }
 
-  .bg-sidebar {
-    @apply bg-gray-700;
-  }
-
   /* Animations */
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }

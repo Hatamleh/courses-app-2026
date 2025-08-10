@@ -4,16 +4,22 @@ import type {
   CreateCourseRequest,
   UpdateCourseRequest,
   CourseFilters,
-  PaginatedResponse,
   ApiResponse,
-  CourseLikeResponse
+  CourseLikeResponse,
+  PaginationMeta
 } from '@/types/api';
+
+// Backend pagination result (direct response)
+interface PaginatedResult<T> {
+  data: T[];
+  pagination: PaginationMeta;
+}
 
 export class CoursesService {
   /**
    * Get all courses with optional filters and pagination
    */
-  static async getCourses(filters?: CourseFilters): Promise<PaginatedResponse<Course>> {
+  static async getCourses(filters?: CourseFilters): Promise<PaginatedResult<Course>> {
     const params = new URLSearchParams();
     
     if (filters?.page) params.append('page', filters.page.toString());
@@ -37,7 +43,7 @@ export class CoursesService {
   /**
    * Create a new course (COURSES_ADMIN+ only)
    */
-  static async createCourse(data: CreateCourseRequest): Promise<ApiResponse<Course>> {
+  static async createCourse(data: CreateCourseRequest): Promise<Course> {
     const response = await api.post('/courses', data);
     return response.data;
   }
@@ -45,7 +51,7 @@ export class CoursesService {
   /**
    * Update an existing course (COURSES_ADMIN+ only)
    */
-  static async updateCourse(id: number, data: UpdateCourseRequest): Promise<ApiResponse<Course>> {
+  static async updateCourse(id: number, data: UpdateCourseRequest): Promise<Course> {
     const response = await api.patch(`/courses/${id}`, data);
     return response.data;
   }
@@ -61,7 +67,10 @@ export class CoursesService {
   /**
    * Toggle like/unlike a course
    */
-  static async toggleLike(id: number): Promise<ApiResponse<CourseLikeResponse>> {
+  static async toggleLike(id: number): Promise<{
+    message: string;
+    data: CourseLikeResponse;
+  }> {
     const response = await api.post(`/courses/${id}/like`);
     return response.data;
   }

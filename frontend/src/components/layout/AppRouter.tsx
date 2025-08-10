@@ -5,7 +5,6 @@ import AppLayout from './AppLayout'
 import ProtectedRoute from './ProtectedRoute'
 import AuthGuard from './AuthGuard'
 import AuthPage from '../../pages/AuthPage'
-import DashboardPage from '../../pages/DashboardPage'
 import CoursesPage from '../../pages/CoursesPage'
 import UsersPage from '../../pages/UsersPage'
 
@@ -16,25 +15,19 @@ const AppRouter = () => {
         <Routes>
         {/* Public Routes - redirect authenticated users */}
         <Route path="/login" element={
-          <AuthGuard requireAuth={false} redirectTo="/">
+          <AuthGuard requireAuth={false} redirectTo="/courses">
             <AuthPage />
           </AuthGuard>
         } />
         <Route path="/register" element={
-          <AuthGuard requireAuth={false} redirectTo="/">
+          <AuthGuard requireAuth={false} redirectTo="/courses">
             <AuthPage />
           </AuthGuard>
         } />
-        
+
         {/* Protected Routes */}
-        <Route path="/" element={
-          <ProtectedRoute>
-            <AppLayout>
-              <DashboardPage />
-            </AppLayout>
-          </ProtectedRoute>
-        } />
-        
+        <Route path="/" element={<Navigate to="/courses" replace />} />
+
         <Route path="/courses" element={
           <ProtectedRoute>
             <AppLayout>
@@ -42,7 +35,7 @@ const AppRouter = () => {
             </AppLayout>
           </ProtectedRoute>
         } />
-        
+
         <Route path="/users" element={
           <ProtectedRoute requireRoles={[UserRole.ADMIN]}>
             <AppLayout>
@@ -50,9 +43,9 @@ const AppRouter = () => {
             </AppLayout>
           </ProtectedRoute>
         } />
-        
-        {/* Redirect any unknown routes to home */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+
+        {/* Redirect any unknown routes to courses */}
+        <Route path="*" element={<Navigate to="/courses" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

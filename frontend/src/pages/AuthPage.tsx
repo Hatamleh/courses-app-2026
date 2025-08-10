@@ -2,16 +2,15 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks';
 import { ROUTES } from '@/constants';
-import { 
-  MdEmail, 
-  MdLock, 
-  MdPerson, 
+import {
+  MdEmail,
+  MdLock,
+  MdPerson,
   MdCheck,
   MdSchool,
   MdVisibility,
   MdVisibilityOff,
   MdError,
-  MdCheckCircle
 } from 'react-icons/md';
 
 type AuthMode = 'login' | 'register';
@@ -101,7 +100,7 @@ function AuthPage() {
     if (password !== confirmPassword) return 'Passwords do not match';
     return undefined;
   };
-  
+
   // Login form state
   const [loginData, setLoginData] = useState<LoginFormData>({
     email: '',
@@ -180,8 +179,11 @@ function AuthPage() {
       });
 
       if (success) {
-        // Login successful - user will be redirected by AuthGuard
+        // Login successful - small delay to ensure state updates, then redirect
         console.log('Login successful!');
+        setTimeout(() => {
+          navigate(ROUTES.COURSES, { replace: true });
+        }, 100);
       } else {
         // Login failed - error is handled by auth context
         setIsSubmitting(false);
@@ -225,8 +227,11 @@ function AuthPage() {
       });
 
       if (success) {
-        // Registration successful - user will be redirected by AuthGuard
+        // Registration successful - small delay to ensure state updates, then redirect
         console.log('Registration successful!');
+        setTimeout(() => {
+          navigate(ROUTES.COURSES, { replace: true });
+        }, 100);
       } else {
         // Registration failed - error is handled by auth context
         setIsSubmitting(false);
@@ -249,8 +254,8 @@ function AuthPage() {
             {activeTab === 'login' ? 'Welcome Back!' : 'Join QAcart Today!'}
           </h1>
           <p className="text-gray-400">
-            {activeTab === 'login' 
-              ? 'Sign in to continue your learning journey' 
+            {activeTab === 'login'
+              ? 'Sign in to continue your learning journey'
               : 'Start your professional QA testing career'
             }
           </p>

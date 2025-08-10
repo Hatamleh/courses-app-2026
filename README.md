@@ -154,7 +154,7 @@ NODE_ENV=development
 npm run prisma:generate
 
 # Run database migrations
-npm run prisma:migrate:dev
+npm run prisma:migrate
 
 # (Optional) Seed database with sample data
 npm run prisma:db:seed
@@ -237,11 +237,50 @@ The frontend will be available at: **http://localhost:3001**
 - `PATCH /api/users/:id/role` - Update user role
 - `DELETE /api/users/:id` - Delete user
 
+### Seed Data
+- `POST /api/seed/database` - Seed database with test data (requires password: `QAcart@2026!`)
+
+## 🎲 Seed Data
+
+The application includes comprehensive seed data for testing:
+
+### 👥 Test Users
+After seeding, you can login with these accounts:
+- **user@example.com** (password: `SuperSecret#1`) - USER role
+- **courses@example.com** (password: `SuperSecret#1`) - COURSES_ADMIN role  
+- **admin@example.com** (password: `SuperSecret#1`) - ADMIN role
+
+### 📚 Sample Courses
+The seed creates **30 diverse courses** covering:
+- **Manual Testing**: Beginner to Advanced (14 courses)
+- **Test Automation**: Beginner to Advanced (15 courses)
+- **Specialized Topics**: Agile Testing, DevOps Integration (1 course)
+
+### ❤️ Course Likes
+Sample likes are created to demonstrate the like functionality across different users.
+
+### 🔄 Seeding Options
+
+**Option 1: Command Line (during setup)**
+```bash
+npm run prisma:db:seed
+```
+
+**Option 2: API Endpoint (anytime)**
+```bash
+POST http://localhost:3000/api/seed/database
+Content-Type: application/json
+
+{
+  "password": "QAcart@2026!"
+}
+```
+
 ## 🧪 Testing
 
 ### Manual Testing
 
-1. **Register/Login** with different roles
+1. **Register/Login** with different roles (or use seed accounts)
 2. **Test role-based access** to different features
 3. **Verify route protection** (e.g., USER accessing `/users`)
 4. **Test CRUD operations** for courses and users

@@ -1,0 +1,7 @@
+### 🌱 Quick Seed Database
+POST {{BASE_URL}}/api/seed/database
+Content-Type: application/json
+
+{
+  "password": "QAcart@2026!"
+}

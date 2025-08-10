@@ -6,6 +6,7 @@ import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { CoursesModule } from './courses/courses.module';
+import { SeedModule } from './seed/seed.module';
 
 @Module({
   imports: [
@@ -22,6 +23,8 @@ import { CoursesModule } from './courses/courses.module';
     UsersModule,
     // Courses module
     CoursesModule,
+    // Seed module
+    SeedModule,
   ],
   controllers: [AppController],
   providers: [AppService],
